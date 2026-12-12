@@ -1,0 +1,23 @@
+[package]
+name = "fabric_highlight"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+edition = "2024"
+description = "Syntax highlighting made in-house: Sublime Text syntax definitions run by its own engine, for Fabric apps."
+repository = "https://github.com/Wyrdloom/FabricHighlighter"
+keywords = ["highlighting", "syntax", "sublime-syntax", "editor", "code"]
+categories = ["text-processing", "parser-implementations"]
+# Task Proxy pages for working on Fabric Highlight, not part of the crate
+exclude = [".taskproxy/", "PowerShell/", "tests/powershell/"]
+
+[lib]
+name = "fabric_highlight"
+path = "src/lib.rs"
+
+[features]
+# Scopes sorted into FabricUI's code classes, and names of what's defined into kinds of symbol
+classes = []
+
+[dependencies]
+fabric_regex = "0.1"
+fabric_yaml = "0.1"
