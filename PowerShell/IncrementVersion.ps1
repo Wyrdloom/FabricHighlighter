@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-Increments Fabric Highlight's version.
+Increments Fabric Highlighter's version.
 
 .DESCRIPTION
-Fabric Highlight is one crate, fabric_highlight: this increments its version, the patch, or the minor or major with
+Fabric Highlighter is one crate, fabric_highlight: this increments its version, the patch, or the minor or major with
 -minor or -major. (It's written as Fabric UI's and Fabric Media's are, which keep a version for each of their many
 crates, so the three libraries are published the same way.) In versions before 1.0 a minor version is a breaking
 change, and after 1.0 a major one is.

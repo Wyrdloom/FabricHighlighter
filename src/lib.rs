@@ -1,4 +1,4 @@
-//! Fabric Highlight: syntax highlighting made in-house. Sublime Text syntax definitions (`.sublime-syntax`) are read
+//! Fabric Highlighter: syntax highlighting made in-house. Sublime Text syntax definitions (`.sublime-syntax`) are read
 //! and run by its own engine, over its own regular expressions ([`fabric_regex`]), with no other crates.
 
 pub use fabric_regex;

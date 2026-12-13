@@ -205,11 +205,11 @@ impl SyntaxSet {
     pub fn from_bytes(bytes: &[u8]) -> Result<SyntaxSet, String> {
         let mut r = Reader { bytes, at: 0 };
         if r.take(4)? != MARK {
-            return Err(String::from("these bytes aren't a Fabric Highlight syntax set"));
+            return Err(String::from("these bytes aren't a Fabric Highlighter syntax set"));
         }
         let format = r.u32()?;
         if format != FORMAT {
-            return Err(format!("the syntax set is of format {format}; this Fabric Highlight reads format {FORMAT}"));
+            return Err(format!("the syntax set is of format {format}; this Fabric Highlighter reads format {FORMAT}"));
         }
         let names = r.texts()?;
         let scope_count = names.len();

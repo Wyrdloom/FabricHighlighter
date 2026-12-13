@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-Prepares a commit of Fabric Highlight: updates its Rust dependencies, runs its tests, and then increments its version when its code changed.
+Prepares a commit of Fabric Highlighter: updates its Rust dependencies, runs its tests, and then increments its version when its code changed.
 
 .DESCRIPTION
 Select this script in Task Proxy's Git Controller (Run Before Commit) to run it before every commit. If any step fails,
 the commit is cancelled.
 
-Fabric Highlight is one crate, fabric_highlight: a commit that changes its code gets a new version. Files in .taskproxy/,
+Fabric Highlighter is one crate, fabric_highlight: a commit that changes its code gets a new version. Files in .taskproxy/,
 PowerShell/ and tests/powershell/, Markdown files, Cargo.lock, what its exclude leaves out of the crate, and a Cargo.toml changed only in
 its version change no version. IncrementVersion.ps1 increments it, leaving it alone when it was already incremented
 since the last commit by as much as -Version asks (by a Publish whose commit didn't go ahead), so running this again
@@ -299,16 +299,16 @@ if (-not $All -and -not $changes.Count) {
     return
 }
 # First, so the tests use the updated dependencies (security fixes such as the ones Dependabot reports).
-if (-not $SkipCargoUpdate) { Invoke-Check "Update Fabric Highlight's Rust dependencies" { cargo update } }
-Invoke-Check "Check Fabric Highlight's details for crates.io" { Assert-PublishDetails }
+if (-not $SkipCargoUpdate) { Invoke-Check "Update Fabric Highlighter's Rust dependencies" { cargo update } }
+Invoke-Check "Check Fabric Highlighter's details for crates.io" { Assert-PublishDetails }
 if (-not $SkipTests) {
     # The unit tests need nothing outside the repository, with the default features and with every one.
     # The scripts' own tests (tests/powershell, with Pester), on this computer only
     # All at once (Invoke-Together)
     Invoke-Together @(
         if (Test-Path -LiteralPath (Join-Path $root 'tests/powershell')) { @{ Name = "Run the scripts' tests"; Command = "& $(ConvertTo-Quoted (Join-Path $root 'PowerShell/TestScripts.ps1'))" } }
-        @{ Name = "Run Fabric Highlight's unit tests with its default features"; Command = 'cargo test' }
-        @{ Name = "Run Fabric Highlight's unit tests with every feature"; Command = 'cargo test --all-features' }
+        @{ Name = "Run Fabric Highlighter's unit tests with its default features"; Command = 'cargo test' }
+        @{ Name = "Run Fabric Highlighter's unit tests with every feature"; Command = 'cargo test --all-features' }
     )
 }
 # Last, once everything has passed, so a Publish that fails leaves the versions alone.
