@@ -18,7 +18,8 @@ use std::sync::Arc;
 
 /// The most contexts on the stack: a push past it ends the line's highlighting, as Sublime Text's does.
 const MOST_DEPTH: usize = 100;
-/// The most searches one line takes: past it, the rest of the line is left plain.
+/// The most searches one line takes, those of the lines redone and of each rewind counted too: past it, the rest of
+/// the line is left plain. (Counted for each rewind apart, a crafted line of 10,000 chars took 12 seconds.)
 const MOST_SEARCHES: usize = 20_000;
 /// The most lines a `fail` rewinds, as Sublime Text's.
 const MOST_REWOUND_LINES: usize = 128;
@@ -132,9 +133,10 @@ impl ParseState {
         let mut done: Vec<Vec<(usize, ScopeStackOp)>> = Vec::new();
         let mut at = Resume { line: number, pos: 0, ops, empty_push_at: None };
         let mut rewinds = 0;
+        let mut searches = 0;
         loop {
             let text = self.lines[at.line].clone();
-            match self.run_line(set, &text, at, rewinds < MOST_REWINDS) {
+            match self.run_line(set, &text, at, rewinds < MOST_REWINDS, &mut searches) {
                 Ok((n, ops)) => {
                     done.push(ops);
                     if n == number {
@@ -210,9 +212,8 @@ impl ParseState {
 
     /// Highlights from `at` to the end of its line, or until a `fail` rewinds (to the branch point it names). The
     /// line's number and changes.
-    fn run_line(&mut self, set: &SyntaxSet, line: &str, at: Resume, may_rewind: bool) -> Result<(usize, Vec<(usize, ScopeStackOp)>), usize> {
+    fn run_line(&mut self, set: &SyntaxSet, line: &str, at: Resume, may_rewind: bool, searches: &mut usize) -> Result<(usize, Vec<(usize, ScopeStackOp)>), usize> {
         let Resume { line: number, mut pos, mut ops, mut empty_push_at } = at;
-        let mut searches = 0;
         // What each candidate found last, from where, for the stack as it is (dropped when it changes)
         let mut candidates = self.candidates(set);
         let mut found: Vec<Option<(usize, Option<Groups>)>> = vec![None; candidates.len()];
@@ -240,10 +241,12 @@ impl ParseState {
                     // for, as an iteration of its matches would)
                     let mut from = pos;
                     let result = loop {
-                        if searches >= MOST_SEARCHES {
+                        if *searches >= MOST_SEARCHES {
                             return Ok((number, ops));
                         }
-                        searches += 1;
+                        *searches += 1;
+                        #[cfg(test)]
+                        tests::SEARCHES.with(|n| n.set(n.get() + 1));
                         let result = self.search(set, *candidate, line, from);
                         match result.as_ref().and_then(|g| g[0]) {
                             Some((s, e)) if s == e && inert && !regex.search_start => match line[s..].chars().next() {

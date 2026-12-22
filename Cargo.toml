@@ -1,6 +1,6 @@
 [package]
 name = "fabric_highlight"
-version = "0.1.2"
+version = "0.1.3"
 license = "MIT OR Apache-2.0"
 edition = "2024"
 description = "Syntax highlighting made in-house: Sublime Text syntax definitions run by its own engine, for Fabric apps."

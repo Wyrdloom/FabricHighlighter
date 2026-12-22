@@ -718,3 +718,19 @@ yx
 ",
     );
 }
+
+thread_local! {
+    /// How many searches this thread has done.
+    pub(super) static SEARCHES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// A line's searches are counted over its rewinds: each counted apart, a crafted line took a thousand times the most.
+#[test]
+fn a_lines_searches_are_limited_over_all_its_rewinds() {
+    let (set, _) = SyntaxSet::link(vec![SyntaxDefinition::from_yaml(BRANCHES, "B").unwrap()]);
+    let mut state = ParseState::new(set.syntaxes().first().unwrap());
+    let before = SEARCHES.with(std::cell::Cell::get);
+    state.parse_line(&format!("({})\n", "a ".repeat(15_000)), &set);
+    let done = SEARCHES.with(std::cell::Cell::get) - before;
+    assert!(done > MOST_SEARCHES / 2 && done <= MOST_SEARCHES, "{done}");
+}
